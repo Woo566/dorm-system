@@ -6,6 +6,9 @@ server:
 spring:
   application:
     name: dorm-system
+
+  main:
+    banner-mode: off
   
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
