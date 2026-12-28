@@ -2,6 +2,15 @@
 
 基于 Spring Boot 3 + Vue 3 + Ant Design Vue 的宿舍管理系统，分为管理端与学生端：管理端负责学生、楼栋、房间、公告和账号管理；学生端支持按楼栋选床、查看公告和修改密码。
 
+## 项目来源与致谢
+
+本项目基于 Gitee 开源项目 [dorm-system](https://gitee.com/Marsfactory/dorm-system)（原作者：[程序员Mars](https://gitee.com/Marsfactory)）修改而来，参考仓库为 [chushijack/dorm-system](https://gitee.com/chushijack/dorm-system)，原项目采用 MIT License。感谢原作者的开源贡献。
+
+相对原项目的改动：
+
+- **新增学生端**：学号登录、我的宿舍、按楼栋可视化选床/换床、公告查看、修改密码
+- **精简功能**：移除原项目的报修管理、考勤管理模块
+
 ## 技术栈
 
 | 层次 | 技术 | 版本 |
