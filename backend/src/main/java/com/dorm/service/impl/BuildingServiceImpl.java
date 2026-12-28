@@ -14,11 +14,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class BuildingServiceImpl extends ServiceImpl<BuildingMapper, Building> implements BuildingService {
 
+    /**
+     * 分页查询：楼栋号、楼栋名称支持模糊匹配，按创建时间倒序
+     */
     @Override
     public Page<Building> pageQuery(Integer pageNum, Integer pageSize, String buildingNo, String buildingName) {
         Page<Building> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<Building> wrapper = new LambdaQueryWrapper<>();
         
+        // 查询条件按需拼接，参数为空时不参与过滤
         if (buildingNo != null && !buildingNo.isEmpty()) {
             wrapper.like(Building::getBuildingNo, buildingNo);
         }
@@ -26,6 +30,7 @@ public class BuildingServiceImpl extends ServiceImpl<BuildingMapper, Building> i
             wrapper.like(Building::getBuildingName, buildingName);
         }
         
+        // 最新创建的楼栋排在前面
         wrapper.orderByDesc(Building::getCreateTime);
         return page(page, wrapper);
     }

@@ -1,6 +1,5 @@
 package com.dorm.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.dorm.common.PageResult;
 import com.dorm.common.Result;
 import com.dorm.entity.Notice;
@@ -10,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * 公告控制器
+ * <p>
+ * 提供公告的分页查询、详情、增删改与发布接口，路径前缀 /notice，供管理端使用。
  */
 @RestController
 @RequestMapping("/notice")
@@ -28,29 +29,15 @@ public class NoticeController {
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) Integer status) {
-        
-        Page<Notice> page = noticeService.pageQuery(pageNum, pageSize, title, type, status);
-        PageResult<Notice> result = new PageResult<>(
-                page.getRecords(),
-                page.getTotal(),
-                page.getCurrent(),
-                page.getSize()
-        );
-        return Result.success(result);
+        return Result.success(PageResult.of(noticeService.pageQuery(pageNum, pageSize, title, type, status)));
     }
 
     /**
-     * 根据ID查询
+     * 根据ID查询（累加浏览次数）
      */
     @GetMapping("/{id}")
     public Result<Notice> getById(@PathVariable Long id) {
-        Notice notice = noticeService.getById(id);
-        // 增加浏览次数
-        if (notice != null) {
-            notice.setViewCount(notice.getViewCount() == null ? 1 : notice.getViewCount() + 1);
-            noticeService.updateById(notice);
-        }
-        return Result.success(notice);
+        return Result.success(noticeService.getDetail(id));
     }
 
     /**
@@ -58,9 +45,7 @@ public class NoticeController {
      */
     @PostMapping
     public Result<String> add(@RequestBody Notice notice, @RequestAttribute Long userId) {
-        notice.setPublisherId(userId);
-        notice.setViewCount(0);
-        noticeService.save(notice);
+        noticeService.saveNotice(notice, userId);
         return Result.success("添加成功");
     }
 
@@ -87,10 +72,7 @@ public class NoticeController {
      */
     @PostMapping("/publish/{id}")
     public Result<String> publish(@PathVariable Long id) {
-        Notice notice = noticeService.getById(id);
-        notice.setStatus(1);
-        noticeService.updateById(notice);
+        noticeService.publish(id);
         return Result.success("发布成功");
     }
 }
-

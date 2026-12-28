@@ -14,18 +14,21 @@ import java.util.Map;
 
 /**
  * JWT工具类
+ * <p>
+ * 负责令牌的生成与解析。令牌载荷中携带 userId、username、role 三个自定义声明，
+ * 签名密钥与有效期从配置文件 jwt.secret / jwt.expiration 注入。
  */
 @Component
 public class JwtUtil {
 
     @Value("${jwt.secret}")
-    private String secret;
+    private String secret;          // 签名密钥
 
     @Value("${jwt.expiration}")
-    private Long expiration;
+    private Long expiration;        // 令牌有效期（毫秒）
 
     /**
-     * 生成密钥
+     * 生成密钥（HMAC-SHA 对称密钥，长度不足会抛异常）
      */
     private SecretKey getSecretKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
@@ -33,6 +36,10 @@ public class JwtUtil {
 
     /**
      * 生成Token（管理员）
+     *
+     * @param userId   用户ID
+     * @param username 登录名
+     * @return 签发好的 JWT 字符串
      */
     public String generateToken(Long userId, String username) {
         return generateToken(userId, username, "admin");
@@ -40,6 +47,11 @@ public class JwtUtil {
 
     /**
      * 生成Token（带角色：admin/student）
+     *
+     * @param userId   用户ID（管理员ID或学生ID）
+     * @param username 登录名（管理员用户名或学生学号）
+     * @param role     角色标识，学生端接口据此做权限校验
+     * @return 签发好的 JWT 字符串
      */
     public String generateToken(Long userId, String username, String role) {
         Map<String, Object> claims = new HashMap<>();
@@ -58,6 +70,9 @@ public class JwtUtil {
 
     /**
      * 从Token中获取Claims
+     *
+     * @param token JWT 字符串
+     * @return 解析后的声明集合；签名不合法或已过期时返回 null
      */
     public Claims getClaimsFromToken(String token) {
         try {
@@ -73,6 +88,8 @@ public class JwtUtil {
 
     /**
      * 从Token中获取用户ID
+     *
+     * @return 令牌中的 userId 声明；解析失败返回 null
      */
     public Long getUserIdFromToken(String token) {
         Claims claims = getClaimsFromToken(token);
@@ -83,7 +100,9 @@ public class JwtUtil {
     }
 
     /**
-     * 从Token中获取用户名
+     * 从Token中获取用户名（即 subject，管理员用户名或学生学号）
+     *
+     * @return 用户名；解析失败返回 null
      */
     public String getUsernameFromToken(String token) {
         Claims claims = getClaimsFromToken(token);
@@ -95,6 +114,8 @@ public class JwtUtil {
 
     /**
      * 从Token中获取角色（历史令牌无 role 声明时默认 admin）
+     *
+     * @return admin 或 student；解析失败返回 null
      */
     public String getRoleFromToken(String token) {
         Claims claims = getClaimsFromToken(token);
@@ -106,7 +127,10 @@ public class JwtUtil {
     }
 
     /**
-     * 验证Token是否有效
+     * 验证Token是否有效（签名正确且未过期）
+     *
+     * @param token JWT 字符串
+     * @return 有效返回 true，否则返回 false
      */
     public boolean validateToken(String token) {
         try {

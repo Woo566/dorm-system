@@ -9,13 +9,16 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 宿舍房间实体类
+ * <p>
+ * 对应数据库 room 表。availableBeds 为冗余字段，需在新增、修改房间以及学生选床位时
+ * 与 bedCount、实际入住人数保持一致，不能直接信任前端传值。
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("room")
 public class Room extends BaseEntity {
     @TableId(type = IdType.AUTO)
-    private Long id;
+    private Long id;                // 主键ID
     
     private Long buildingId;        // 楼栋ID
     private String roomNo;          // 房间号

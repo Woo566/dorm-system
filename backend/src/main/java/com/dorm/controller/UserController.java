@@ -1,7 +1,5 @@
 package com.dorm.controller;
 
-import cn.hutool.crypto.digest.DigestUtil;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.dorm.common.PageResult;
 import com.dorm.common.Result;
 import com.dorm.entity.User;
@@ -11,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * 用户控制器
+ * <p>
+ * 提供后台管理员账号的分页查询与增删改接口，路径前缀 /user。
+ * userId 由 JWT 拦截器解析后通过请求属性注入。
  */
 @RestController
 @RequestMapping("/user")
@@ -28,18 +29,7 @@ public class UserController {
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String realName) {
-        
-        Page<User> page = userService.pageQuery(pageNum, pageSize, username, realName);
-        // 隐藏密码
-        page.getRecords().forEach(user -> user.setPassword(null));
-        
-        PageResult<User> result = new PageResult<>(
-                page.getRecords(),
-                page.getTotal(),
-                page.getCurrent(),
-                page.getSize()
-        );
-        return Result.success(result);
+        return Result.success(PageResult.of(userService.pageQuery(pageNum, pageSize, username, realName)));
     }
 
     /**
@@ -47,9 +37,7 @@ public class UserController {
      */
     @GetMapping("/{id}")
     public Result<User> getById(@PathVariable Long id) {
-        User user = userService.getById(id);
-        user.setPassword(null);
-        return Result.success(user);
+        return Result.success(userService.getById(id));
     }
 
     /**
@@ -57,14 +45,7 @@ public class UserController {
      */
     @PostMapping
     public Result<String> add(@RequestBody User user) {
-        // 检查用户名是否已存在
-        if (userService.getByUsername(user.getUsername()) != null) {
-            return Result.error("用户名已存在");
-        }
-        
-        // 密码加密
-        user.setPassword(DigestUtil.md5Hex(user.getPassword()));
-        userService.save(user);
+        userService.saveUser(user);
         return Result.success("添加成功");
     }
 
@@ -73,18 +54,12 @@ public class UserController {
      */
     @PutMapping
     public Result<String> update(@RequestBody User user) {
-        // 如果修改了密码，需要重新加密
-        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
-            user.setPassword(DigestUtil.md5Hex(user.getPassword()));
-        } else {
-            user.setPassword(null); // 不修改密码
-        }
-        userService.updateById(user);
+        userService.updateUser(user);
         return Result.success("修改成功");
     }
 
     /**
-     * 删除
+     * 删除（@TableLogic 逻辑删除，实际执行 UPDATE deleted=1）
      */
     @DeleteMapping("/{id}")
     public Result<String> delete(@PathVariable Long id) {
@@ -92,4 +67,3 @@ public class UserController {
         return Result.success("删除成功");
     }
 }
-

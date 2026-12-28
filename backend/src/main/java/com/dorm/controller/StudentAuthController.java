@@ -11,6 +11,8 @@ import java.util.Map;
 
 /**
  * 学生端认证控制器
+ * <p>
+ * 处理学生以学号 + 密码登录并签发学生令牌，路径前缀 /student-auth，登录接口免鉴权。
  */
 @RestController
 @RequestMapping("/student-auth")

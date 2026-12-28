@@ -86,7 +86,7 @@ npm run dev
 
 前端地址：`http://localhost:3000`，开发服务器已配置 `/api` 代理到 `http://localhost:8080`。
 
-生产构建：`npm run build`
+生产构建 `npm run build`（产物在 `frontend/dist`），本地预览生产包 `npm run preview`。
 
 ## 默认账号
 
@@ -170,6 +170,12 @@ npm run dev
 `GET /api/user/page`、`GET /api/user/{id}`、`POST /api/user`、`PUT /api/user`、`DELETE /api/user/{id}`
 
 分页参数统一为 `pageNum`（默认 1）、`pageSize`（默认 10）。
+
+## 代码分层
+
+- 后端 controller 只负责接收参数、调用 service、返回 `Result`，业务逻辑（密码加密、状态变更、床位计算、角色校验等）集中在 service 层
+- 角色权限由 `JwtInterceptor` 统一校验：`/student-portal/**` 仅允许学生令牌访问，其余接口由管理员令牌访问
+- 前端页面统一通过 `@/utils/request`（Axios 实例）调用接口，登录态与角色存于 Pinia 与 localStorage，路由守卫按角色分流
 
 ## 项目结构
 

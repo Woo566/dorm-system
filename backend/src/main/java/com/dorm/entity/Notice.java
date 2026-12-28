@@ -9,13 +9,16 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 公告实体类
+ * <p>
+ * 对应数据库 notice 表。status 区分草稿与已发布，学生端只能看到已发布公告；
+ * viewCount 在详情查询时累加，用于统计热度。
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("notice")
 public class Notice extends BaseEntity {
     @TableId(type = IdType.AUTO)
-    private Long id;
+    private Long id;            // 主键ID
     
     private String title;       // 标题
     private String content;     // 内容（富文本）

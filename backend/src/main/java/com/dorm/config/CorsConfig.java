@@ -8,10 +8,15 @@ import org.springframework.web.filter.CorsFilter;
 
 /**
  * 跨域配置
+ * <p>
+ * 注册全局 CORS 过滤器，供前后端分离开发时前端跨域调用接口使用。
  */
 @Configuration
 public class CorsConfig {
 
+    /**
+     * 跨域过滤器：放开所有来源、方法与请求头，并允许携带凭证
+     */
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();

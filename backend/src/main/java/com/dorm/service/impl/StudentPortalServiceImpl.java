@@ -13,11 +13,16 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
  * 学生端门户服务实现
+ * <p>
+ * 实现学生自助选床位的完整流程（校验 → 释放旧床位 → 扣减新床位 → 绑定学生），
+ * 并在楼栋查询中按学生性别做过滤。
  */
 @Service
 public class StudentPortalServiceImpl implements StudentPortalService {
@@ -33,6 +38,8 @@ public class StudentPortalServiceImpl implements StudentPortalService {
 
     /**
      * 选床位整体放在一个事务内：释放旧床位、扣减新床位、绑定学生床位，任一步失败全部回滚
+     * <p>
+     * 事务开始前先完成学生、房间、床位号与性别的合法性校验。
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -46,9 +53,11 @@ public class StudentPortalServiceImpl implements StudentPortalService {
         if (targetRoom == null) {
             throw new RuntimeException("所选房间不存在");
         }
+        // 维修中的房间不开放选房
         if (!"正常".equals(targetRoom.getStatus())) {
             throw new RuntimeException("该房间维修中，暂不可选");
         }
+        // 床位号必须落在 1 ~ 床位总数 区间内
         if (bedNo == null || bedNo < 1 || bedNo > targetRoom.getBedCount()) {
             throw new RuntimeException("床位号不合法");
         }
@@ -101,6 +110,9 @@ public class StudentPortalServiceImpl implements StudentPortalService {
         }
     }
 
+    /**
+     * 查询房间已占用床位：取该房间下所有已分配床位号的学生
+     */
     @Override
     public List<Integer> listOccupiedBeds(Long roomId) {
         List<Student> students = studentService.lambdaQuery()
@@ -110,5 +122,47 @@ public class StudentPortalServiceImpl implements StudentPortalService {
         return students.stream()
                 .map(Student::getBedNo)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 可选楼栋：在学生性别已知时剔除异性楼栋，性别缺失则不做过滤
+     */
+    @Override
+    public List<Building> listBuildingsForStudent(Long studentId) {
+        List<Building> all = buildingService.list();
+        Student student = studentService.getById(studentId);
+        if (student == null || student.getGender() == null) {
+            return all;
+        }
+        // 男生看不到女生宿舍，女生看不到男生宿舍
+        all.removeIf(b -> b.getType() != null
+                && ((b.getType().contains("男") && "女".equals(student.getGender()))
+                    || (b.getType().contains("女") && "男".equals(student.getGender()))));
+        return all;
+    }
+
+    /**
+     * 可选房间：仅状态正常且剩余床位大于 0，按楼层与房间号升序
+     */
+    @Override
+    public List<Room> listAvailableRooms(Long buildingId) {
+        return roomService.lambdaQuery()
+                .eq(buildingId != null, Room::getBuildingId, buildingId)
+                .eq(Room::getStatus, "正常")
+                .gt(Room::getAvailableBeds, 0)
+                .orderByAsc(Room::getFloor)
+                .orderByAsc(Room::getRoomNo)
+                .list();
+    }
+
+    /**
+     * 房间详情：同时返回房间信息与已占用床位号，供前端渲染床位图
+     */
+    @Override
+    public Map<String, Object> roomDetail(Long roomId) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("room", roomService.getById(roomId));
+        data.put("occupiedBeds", listOccupiedBeds(roomId));
+        return data;
     }
 }

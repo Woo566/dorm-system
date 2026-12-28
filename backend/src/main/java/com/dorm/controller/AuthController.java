@@ -1,17 +1,18 @@
 package com.dorm.controller;
 
-import cn.hutool.crypto.digest.DigestUtil;
 import com.dorm.common.Result;
 import com.dorm.entity.User;
 import com.dorm.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
  * 认证控制器
+ * <p>
+ * 处理管理端的登录、当前用户信息、退出与测试用注册，路径前缀 /auth。
+ * 其中登录与注册在 WebMvcConfig 中已配置为免登录接口。
  */
 @RestController
 @RequestMapping("/auth")
@@ -25,17 +26,7 @@ public class AuthController {
      */
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@RequestBody Map<String, String> params) {
-        String username = params.get("username");
-        String password = params.get("password");
-
-        String token = userService.login(username, password);
-        User user = userService.getByUsername(username);
-
-        Map<String, Object> data = new HashMap<>();
-        data.put("token", token);
-        data.put("user", user);
-
-        return Result.success(data);
+        return Result.success(userService.login(params.get("username"), params.get("password")));
     }
 
     /**
@@ -43,9 +34,7 @@ public class AuthController {
      */
     @GetMapping("/info")
     public Result<User> getUserInfo(@RequestAttribute Long userId) {
-        User user = userService.getById(userId);
-        user.setPassword(null); // 不返回密码
-        return Result.success(user);
+        return Result.success(userService.getById(userId));
     }
 
     /**
@@ -61,18 +50,7 @@ public class AuthController {
      */
     @PostMapping("/register")
     public Result<String> register(@RequestBody User user) {
-        // 检查用户名是否已存在
-        if (userService.getByUsername(user.getUsername()) != null) {
-            return Result.error("用户名已存在");
-        }
-
-        // 密码加密
-        user.setPassword(DigestUtil.md5Hex(user.getPassword()));
-        user.setStatus(1);
-        user.setRole("admin");
-
-        userService.save(user);
+        userService.register(user);
         return Result.success("注册成功");
     }
 }
-

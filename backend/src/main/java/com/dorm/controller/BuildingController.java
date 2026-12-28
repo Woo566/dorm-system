@@ -1,6 +1,5 @@
 package com.dorm.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.dorm.common.PageResult;
 import com.dorm.common.Result;
 import com.dorm.entity.Building;
@@ -12,6 +11,8 @@ import java.util.List;
 
 /**
  * 宿舍楼控制器
+ * <p>
+ * 提供宿舍楼的分页查询、详情、增删改与全量列表接口，路径前缀 /building。
  */
 @RestController
 @RequestMapping("/building")
@@ -29,15 +30,7 @@ public class BuildingController {
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String buildingNo,
             @RequestParam(required = false) String buildingName) {
-        
-        Page<Building> page = buildingService.pageQuery(pageNum, pageSize, buildingNo, buildingName);
-        PageResult<Building> result = new PageResult<>(
-                page.getRecords(),
-                page.getTotal(),
-                page.getCurrent(),
-                page.getSize()
-        );
-        return Result.success(result);
+        return Result.success(PageResult.of(buildingService.pageQuery(pageNum, pageSize, buildingNo, buildingName)));
     }
 
     /**

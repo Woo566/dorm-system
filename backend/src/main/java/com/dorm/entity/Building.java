@@ -9,13 +9,15 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 宿舍楼实体类
+ * <p>
+ * 对应数据库 building 表，type 字段（男生宿舍/女生宿舍）用于学生选房时的性别过滤。
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("building")
 public class Building extends BaseEntity {
     @TableId(type = IdType.AUTO)
-    private Long id;
+    private Long id;                // 主键ID
     
     private String buildingNo;      // 楼栋号
     private String buildingName;    // 楼栋名称

@@ -1,6 +1,5 @@
 package com.dorm.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.dorm.common.PageResult;
 import com.dorm.common.Result;
 import com.dorm.entity.Student;
@@ -12,6 +11,9 @@ import java.util.List;
 
 /**
  * 学生控制器
+ * <p>
+ * 提供学生信息的分页查询、详情、增删改与批量删除接口，路径前缀 /student，
+ * 仅供管理端使用（学生自助接口见 StudentPortalController）。
  */
 @RestController
 @RequestMapping("/student")
@@ -30,15 +32,7 @@ public class StudentController {
             @RequestParam(required = false) String studentNo,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String className) {
-        
-        Page<Student> page = studentService.pageQuery(pageNum, pageSize, studentNo, name, className);
-        PageResult<Student> result = new PageResult<>(
-                page.getRecords(),
-                page.getTotal(),
-                page.getCurrent(),
-                page.getSize()
-        );
-        return Result.success(result);
+        return Result.success(PageResult.of(studentService.pageQuery(pageNum, pageSize, studentNo, name, className)));
     }
 
     /**
@@ -78,7 +72,7 @@ public class StudentController {
     }
 
     /**
-     * 批量删除
+     * 批量删除（@TableLogic 逻辑删除，记录仍保留在库中）
      */
     @DeleteMapping("/batch")
     public Result<String> deleteBatch(@RequestBody List<Long> ids) {
