@@ -64,7 +64,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/dorm_system?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
-    password: 555666
+    password: 123456
 ```
 
 ### 3. 启动后端
