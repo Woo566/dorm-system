@@ -209,7 +209,9 @@ const formState = reactive({
   className: '',
   major: '',
   phone: '',
-  status: '在校'
+  status: '在校',
+  roomId: null,
+  bedNo: null
 })
 
 // 加载数据
@@ -273,7 +275,9 @@ const handleAdd = () => {
     className: '',
     major: '',
     phone: '',
-    status: '在校'
+    status: '在校',
+    roomId: null,
+    bedNo: null
   })
   modalVisible.value = true
 }
