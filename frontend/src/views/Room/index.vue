@@ -85,11 +85,9 @@
               <a-button type="link" size="small" @click="handleEdit(record)">
                 编辑
               </a-button>
-              <a-popconfirm title="确定删除吗？" @confirm="handleDelete(record.id)">
-                <a-button type="link" size="small" danger>
-                  删除
-                </a-button>
-              </a-popconfirm>
+              <a-button type="link" size="small" danger @click="confirmDeleteRecord(record)">
+                删除
+              </a-button>
             </a-space>
           </template>
         </template>
@@ -151,6 +149,7 @@ import {
   PlusOutlined
 } from '@ant-design/icons-vue'
 import request from '@/utils/request'
+import { showDeleteConfirm } from '@/utils/confirm'
 
 // 搜索条件：所属楼栋（下拉选择 id）+ 房间号
 const searchForm = reactive({
@@ -323,6 +322,15 @@ const handleSubmit = async () => {
 // 取消：关闭弹窗，不提交
 const handleCancel = () => {
   modalVisible.value = false
+}
+
+// 删除确认：居中弹窗，确认后执行删除
+const confirmDeleteRecord = (record) => {
+  showDeleteConfirm({
+    title: '删除房间',
+    content: `确定删除「${getBuildingName(record.buildingId)} ${record.roomNo}室」吗？删除后不可恢复。`,
+    onOk: () => handleDelete(record.id)
+  })
 }
 
 // 删除房间，成功后刷新列表

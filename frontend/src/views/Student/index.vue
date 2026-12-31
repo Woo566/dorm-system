@@ -77,11 +77,9 @@
               <a-button type="link" size="small" @click="handleEdit(record)">
                 编辑
               </a-button>
-              <a-popconfirm title="确定删除吗？" @confirm="handleDelete(record.id)">
-                <a-button type="link" size="small" danger>
-                  删除
-                </a-button>
-              </a-popconfirm>
+              <a-button type="link" size="small" danger @click="confirmDeleteRecord(record)">
+                删除
+              </a-button>
             </a-space>
           </template>
         </template>
@@ -139,6 +137,7 @@ import {
   DeleteOutlined
 } from '@ant-design/icons-vue'
 import request from '@/utils/request'
+import { showDeleteConfirm } from '@/utils/confirm'
 
 // 搜索表单
 const searchForm = reactive({
@@ -312,6 +311,15 @@ const handleCancel = () => {
 }
 
 // 删除
+// 先弹出居中确认弹窗，确认后再执行删除
+const confirmDeleteRecord = (record) => {
+  showDeleteConfirm({
+    title: '删除学生',
+    content: `确定删除学生「${record.name}」（学号 ${record.studentNo}）吗？删除后不可恢复。`,
+    onOk: () => handleDelete(record.id)
+  })
+}
+
 const handleDelete = async (id) => {
   try {
     await request.delete(`/student/${id}`)
@@ -323,20 +331,24 @@ const handleDelete = async (id) => {
 }
 
 // 批量删除
-// 把选中的 id 数组放在请求体中提交，成功后清空选择并刷新列表
+// 先弹出居中确认弹窗，确认后把选中的 id 数组放在请求体中提交，成功后清空选择并刷新列表
 const handleBatchDelete = () => {
   if (!selectedRowKeys.value.length) {
     message.warning('请选择要删除的数据')
     return
   }
-  request.delete('/student/batch', {
-    data: selectedRowKeys.value
-  }).then(() => {
-    message.success('批量删除成功')
-    selectedRowKeys.value = []
-    loadData()
-  }).catch(error => {
-    console.error('批量删除失败：', error)
+  showDeleteConfirm({
+    title: '批量删除学生',
+    content: `确定删除选中的 ${selectedRowKeys.value.length} 名学生吗？删除后不可恢复。`,
+    onOk: () => request.delete('/student/batch', {
+      data: selectedRowKeys.value
+    }).then(() => {
+      message.success('批量删除成功')
+      selectedRowKeys.value = []
+      loadData()
+    }).catch(error => {
+      console.error('批量删除失败：', error)
+    })
   })
 }
 

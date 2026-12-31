@@ -69,11 +69,9 @@
               <a-button type="link" size="small" @click="handleEdit(record)">
                 编辑
               </a-button>
-              <a-popconfirm title="确定删除吗？" @confirm="handleDelete(record.id)">
-                <a-button type="link" size="small" danger>
-                  删除
-                </a-button>
-              </a-popconfirm>
+              <a-button type="link" size="small" danger @click="confirmDeleteRecord(record)">
+                删除
+              </a-button>
             </a-space>
           </template>
         </template>
@@ -137,6 +135,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
 import { SearchOutlined, ReloadOutlined, PlusOutlined } from '@ant-design/icons-vue'
 import request from '@/utils/request'
+import { showDeleteConfirm } from '@/utils/confirm'
 
 // 搜索条件：标题、类型
 const searchForm = reactive({
@@ -273,6 +272,15 @@ const handlePublish = async (id) => {
   } catch (error) {
     console.error('发布失败：', error)
   }
+}
+
+// 删除确认：居中弹窗，确认后执行删除
+const confirmDeleteRecord = (record) => {
+  showDeleteConfirm({
+    title: '删除公告',
+    content: `确定删除公告「${record.title}」吗？删除后不可恢复。`,
+    onOk: () => handleDelete(record.id)
+  })
 }
 
 // 删除公告并刷新列表

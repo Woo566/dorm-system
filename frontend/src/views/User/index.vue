@@ -59,11 +59,9 @@
               <a-button type="link" size="small" @click="handleEdit(record)">
                 编辑
               </a-button>
-              <a-popconfirm title="确定删除吗？" @confirm="handleDelete(record.id)">
-                <a-button type="link" size="small" danger>
-                  删除
-                </a-button>
-              </a-popconfirm>
+              <a-button type="link" size="small" danger @click="confirmDeleteRecord(record)">
+                删除
+              </a-button>
             </a-space>
           </template>
         </template>
@@ -113,6 +111,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
 import { SearchOutlined, ReloadOutlined, PlusOutlined } from '@ant-design/icons-vue'
 import request from '@/utils/request'
+import { showDeleteConfirm } from '@/utils/confirm'
 
 // 搜索条件：用户名、真实姓名
 const searchForm = reactive({
@@ -228,6 +227,15 @@ const handleSubmit = async () => {
   } catch (error) {
     console.error('提交失败：', error)
   }
+}
+
+// 删除确认：居中弹窗，确认后执行删除
+const confirmDeleteRecord = (record) => {
+  showDeleteConfirm({
+    title: '删除账号',
+    content: `确定删除账号「${record.username}」（${record.realName || '未填写姓名'}）吗？删除后该账号无法登录。`,
+    onOk: () => handleDelete(record.id)
+  })
 }
 
 // 删除用户并刷新列表
